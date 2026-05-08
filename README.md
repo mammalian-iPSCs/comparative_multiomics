@@ -51,51 +51,67 @@ The available genomes are listed below and updated automatically:
 ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
 ┃ genome                         ┃ assets                                        ┃
 ┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
-│ hg38                           │ fasta, gencode_gtf                            │
+│ hg38                           │ fasta, gencode_gtf, toga2_gtf                 │
 │ mm10                           │ fasta, gencode_gtf                            │
 │ EBV                            │ fasta                                         │
 │ Pan_troglodytes_T2Tv2          │ fasta, bowtie2_index, star_index, gencode_gtf │
 │ GorGor1                        │ fasta, bowtie2_index                          │
 │ ercc                           │ fasta, bowtie2_index                          │
-│ Bos_taurus                     │ fasta, bowtie2_index, star_index, gencode_gtf │
-│ Callithrix_jacchus             │ fasta, bowtie2_index, star_index, gencode_gtf │
-│ Gallus_gallus                  │ fasta, bowtie2_index, star_index              │
-│ Notamacropus_eugeni            │ fasta, bowtie2_index                          │
-│ Anolis_carolinensis            │ fasta, bowtie2_index, star_index, gencode_gtf │
-│ Panthera_leo                   │ fasta, bowtie2_index, star_index, gencode_gtf │
-│ Caretta_caretta                │ fasta, bowtie2_index, star_index              │
-│ Bombina_bombina                │ fasta, bowtie2_index                          │
-│ Loxodonta_africana             │ fasta, bowtie2_index, star_index, gencode_gtf │
-│ Equus_caballus                 │ fasta, star_index, bowtie2_index, gencode_gtf │
-│ Canis_lupus                    │ fasta, bowtie2_index, star_index              │
+│ Bos_taurus_NCBI                │ fasta, bowtie2_index, star_index, gencode_gtf │
+│ Callithrix_jacchus_NCBI        │ fasta, bowtie2_index, star_index, gencode_gtf │
+│ Gallus_gallus_NCBI             │ fasta, bowtie2_index, star_index              │
+│ Notamacropus_eugeni_NCBI       │ fasta, bowtie2_index                          │
+│ Anolis_carolinensis_NCBI       │ fasta, bowtie2_index, star_index, gencode_gtf │
+│ Panthera_leo_NCBI              │ fasta, bowtie2_index, star_index, gencode_gtf │
+│ Caretta_caretta_NCBI           │ fasta, bowtie2_index, star_index              │
+│ Bombina_bombina_NCBI           │ fasta, bowtie2_index                          │
+│ Loxodonta_africana_NCBI        │ fasta, bowtie2_index, star_index, gencode_gtf │
+│ Equus_caballus_NCBI            │ fasta, star_index, bowtie2_index, gencode_gtf │
+│ Canis_lupus_NCBI               │ fasta, bowtie2_index, star_index              │
 │ Pongo_pygmaeus_T2Tv2           │ fasta, gencode_gtf                            │
-│ Panthera_tigris_TOGA           │ fasta, toga_gtf, star_index                   │
-│ Lutra_lutra_TOGA               │ fasta, toga_gtf, star_index                   │
-│ Mustela_putorius_TOGA          │ fasta, toga_gtf, star_index                   │
-│ Equus_caballus_TOGA            │ fasta, star_index, toga_gtf                   │
-│ Bos_grunniens_TOGA             │ fasta, toga_gtf, star_index                   │
-│ Muntiacus_reevesi_TOGA         │ fasta, toga_gtf, star_index                   │
-│ Callithrix_jacchus_TOGA        │ fasta, toga_gtf, star_index                   │
-│ Panthera_leo_TOGA              │ fasta, toga_gtf, star_index                   │
-│ Papio_anubis_TOGA              │ fasta, toga_gtf, star_index                   │
-│ Oryctolagus_cuniculus_TOGA     │ fasta, toga_gtf, star_index                   │
-│ Hydrochoerus_hydrochaeris_TOGA │ fasta, toga_gtf, star_index                   │
-│ Zalophus_californianus_TOGA    │ fasta, toga_gtf, star_index                   │
-│ Hippopotamus_amphibius_TOGA    │ fasta, toga_gtf, star_index                   │
-│ Procavia_capensis_TOGA         │ fasta, star_index, toga_gtf                   │
-│ Dolichotis_patagonum_TOGA      │ fasta, toga_gtf, star_index                   │
-│ Pan_troglodytes_TOGA           │ fasta, toga_gtf, star_index                   │
-│ Pongo_pygmaeus_TOGA            │ fasta, toga_gtf, star_index                   │
-│ Loxodonta_africana_TOGA        │ fasta, toga_gtf, star_index                   │
-│ Gorilla_gorilla_TOGA           │ fasta, toga_gtf, star_index                   │
-│ Equus_quagga_TOGA              │ fasta, toga_gtf, star_index                   │
-│ Hystrix_cristata_TOGA          │ fasta, toga_gtf, star_index                   │
-│ Macaca_mullatta_RheMac10       │ fasta, gencode_gtf                            │
+│ Panthera_tigris_TOGA           │ fasta, star_index                             │
+│ Lutra_lutra_TOGA               │ fasta, star_index                             │
+│ Mustela_putorius_TOGA          │ fasta, star_index                             │
+│ Equus_caballus_TOGA            │ fasta, star_index                             │
+│ Bos_grunniens_TOGA             │ fasta, star_index                             │
+│ Muntiacus_reevesi_TOGA         │ fasta, star_index                             │
+│ Callithrix_jacchus_TOGA        │ toga2_gtf                                     │
+│ Panthera_leo_TOGA              │ fasta, star_index                             │
+│ Papio_anubis_TOGA              │ fasta, star_index                             │
+│ Oryctolagus_cuniculus_TOGA     │ fasta, star_index                             │
+│ Hydrochoerus_hydrochaeris_TOGA │ fasta, star_index                             │
+│ Zalophus_californianus_TOGA    │ fasta, star_index                             │
+│ Hippopotamus_amphibius_TOGA    │ fasta, star_index                             │
+│ Procavia_capensis_TOGA         │ toga2_gtf                                     │
+│ Dolichotis_patagonum_TOGA      │ fasta, star_index                             │
+│ Pan_troglodytes_TOGA           │ fasta, star_index, toga2_gtf                  │
+│ Pongo_pygmaeus_TOGA            │ fasta, star_index                             │
+│ Loxodonta_africana_TOGA        │ fasta, star_index                             │
+│ Gorilla_gorilla_TOGA           │ fasta, star_index, toga2_gtf                  │
+│ Equus_quagga_TOGA1             │ fasta, star_index                             │
+│ Hystrix_cristata_TOGA          │ fasta, star_index                             │
 │ Gorilla_gorilla_T2Tv2          │ fasta, gencode_gtf                            │
 │ Pongo_abelii_T2Tv2             │ fasta, gencode_gtf                            │
-│ HLaepMel1                      │ fasta, toga_gtf                               │
-│ HLdicBicMin2                   │ fasta, toga2_gtf                              │
-│ mm39                           │ fasta, toga2_gtf                              │
+│ Aepyceros_melampus_TOGA        │ fasta, toga2_gtf                              │
+│ Diceros_bicornis_minor_TOGA    │ fasta, toga2_gtf                              │
+│ Mus_musculus_TOGA              │ fasta, toga2_gtf                              │
+│ Pan_paniscus_TOGA              │ fasta, toga2_gtf                              │
+│ Rhinolophus_ferrumequinum_TOGA │ fasta, toga2_gtf                              │
+│ Sus_scrofa_TOGA                │ fasta, toga2_gtf                              │
+│ Mustela_putorius_furo_TOGA     │ fasta, toga2_gtf                              │
+│ Heterocephalus_glaber_TOGA     │ fasta, toga2_gtf                              │
+│ Bos_taurus_TOGA                │ fasta, toga2_gtf                              │
+│ Pongo_abelii_TOGA              │ fasta, toga2_gtf                              │
+│ Symphalangus_syndactylus_TOGA  │ fasta, toga2_gtf                              │
+│ Macaca_fascicularis_TOGA       │ fasta, toga2_gtf                              │
+│ Elephas_maximus_indicus_TOGA   │ fasta, toga2_gtf                              │
+│ Monodelphis_domestica_TOGA     │ fasta, toga2_gtf                              │
+│ Equus_quagga_TOGA              │ fasta, toga2_gtf                              │
+│ Macaca_mulatta_TOGA            │ fasta, toga2_gtf                              │
+│ Canis_lupus_familiaris_TOGA    │ fasta, toga2_gtf                              │
+│ Ailuropoda_melanoleuca_TOGA    │ fasta, toga2_gtf                              │
+│ Hylobates_moloch_TOGA          │ fasta, toga2_gtf                              │
+│ Callithrix_jacchus_TOGA        │ fasta, toga2_gtf                              │
 └────────────────────────────────┴───────────────────────────────────────────────┘
                use refgenie list -g <genome> for more detailed view               
 ```

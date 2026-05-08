@@ -1,34 +1,38 @@
 #!/bin/bash
 
 # Description: This script generates the parameters file to run the nf-core rna-seq pipeline
-# Usage: generate_nf_core_params.sh <selected_samples_file> <full_info_rds_file> <output_directory> <refgenie_alias> [nf_options]
+# Usage: generate_nf_core_params.sh <output_directory> <refgenie_alias> <gtf_name> [nf_options]
 
 # Check if the correct number of arguments is provided
 source ~/.bashrc
 conda activate basicQC
 unset PYTHONPATH
-if [ "$#" -lt 2 ]; then
-    echo "Usage: $0 <OUTPUT_DIRECTORY> <REFGENIE_ALIAS> [NF_OPTIONS_PARSED]"
+if [ "$#" -lt 3 ]; then
+    echo "Usage: $0 <OUTPUT_DIRECTORY> <REFGENIE_ALIAS> <GTF_NAME> [NF_OPTIONS_PARSED]"
     exit 1
 fi
 
 # Arguments
 OUTPUT_DIRECTORY=$1
 REFGENIE_ALIAS=$2
-NF_OPTIONS_PARSED=${3:-""}
+GTF_NAME=$3
+NF_OPTIONS_PARSED=${4:-""}
 
 # Split using colon as delimiter
 alias="${REFGENIE_ALIAS%%:*}"
 tag="${REFGENIE_ALIAS#*:}"
 
+echo "$alias"
+echo "$tag"
 # get refgenie assets
 GENOME_FASTA=$(refgenie seek $alias/fasta:$tag)
 
-
-GENOME_GTF="$(refgenie seek $alias/toga_gtf)/geneAnnotation.gtf.gz"
+echo "retrieving $GTF_NAME"
+GENOME_GTF=$(echo "$(refgenie seek "$alias/$GTF_NAME")"/*.gtf*)
+echo "$GENOME_GTF"
 
 echo "checking if the gtf and fasta match"
-gtf_choice=$(bash /home/groups/compgen/lwange/Cryozoo_data/RNA-seq/scripts/check_fasta_gtf_match.sh $alias)
+gtf_choice=$(bash /home/groups/compgen/lwange/Cryozoo_data/RNA-seq/scripts/check_fasta_gtf_match.sh $GENOME_FASTA $GENOME_GTF)
 
 if [ "$gtf_choice" == "gtf1" ]; then
   echo "Proceeding with $GENOME_GTF"
@@ -72,9 +76,9 @@ else
 params=$(cat <<EOF
 {
     "input": "$OUTPUT_DIRECTORY/pipeline_info.csv",
-    "outdir": "$OUTPUT_DIRECTORY/map_2_${REFGENIE_ALIAS}",
-    "multiqc_title": "map_2_${REFGENIE_ALIAS}",
-    "fasta": "$MODIFIED_FASTA",
+    "outdir": "$OUTPUT_DIRECTORY/map_2_${alias}",
+    "multiqc_title": "map_2_${alias}",
+    "fasta": "$GENOME_FASTA",
     "gtf": "$GENOME_GTF",
     "save_reference": true,
     "additional_fasta":"$ADDITIONAL_FASTA",

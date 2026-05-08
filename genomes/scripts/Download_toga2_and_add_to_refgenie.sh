@@ -103,8 +103,8 @@ mkdir -p "$GENOME_DIR" "$GTF_DIR" logs
 # Metadata tracking
 #########################
 # genome_metadata.tsv columns:
-# assembly_name  species  common_name  accession  taxonomy_id  lineage  genome_source  annotation_source  annotation_reference  date_added
-METADATA_HEADER="assembly_name\tspecies\tcommon_name\taccession\ttaxonomy_id\tlineage\tgenome_source\tannotation_source\tannotation_reference\tdate_added"
+# refgenie_alias  assembly_name  species  common_name  accession  taxonomy_id  lineage  genome_source  annotation_source  annotation_reference  date_added
+METADATA_HEADER="refgenie_alias\tassembly_name\tspecies\tcommon_name\taccession\ttaxonomy_id\tlineage\tgenome_source\tannotation_source\tannotation_reference\tdate_added"
 
 if [[ ! -f "$METADATA_FILE" ]]; then
     echo -e "$METADATA_HEADER" > "$METADATA_FILE"
@@ -112,24 +112,24 @@ if [[ ! -f "$METADATA_FILE" ]]; then
 fi
 
 record_metadata() {
-    local assembly_name="$1" species="$2" common_name="$3" accession="$4"
-    local taxonomy_id="$5" lineage="$6" genome_source="$7"
-    local annotation_source="$8" annotation_ref="$9"
+    local refgenie_alias="$1" assembly_name="$2" species="$3" common_name="$4" accession="$5"
+    local taxonomy_id="$6" lineage="$7" genome_source="$8"
+    local annotation_source="$9" annotation_ref="${10}"
 
-    if grep -qP "^${assembly_name}\t" "$METADATA_FILE" 2>/dev/null; then
-        echo "[metadata] $assembly_name already in metadata — skipping."
+    if grep -qP "^${refgenie_alias}\t" "$METADATA_FILE" 2>/dev/null; then
+        echo "[metadata] $refgenie_alias already in metadata — skipping."
         return
     fi
 
     local date_added
     date_added=$(date +%Y-%m-%d)
 
-    printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
-        "$assembly_name" "$species" "$common_name" "$accession" \
+    printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
+        "$refgenie_alias" "$assembly_name" "$species" "$common_name" "$accession" \
         "$taxonomy_id" "$lineage" "$genome_source" "$annotation_source" \
         "$annotation_ref" "$date_added" >> "$METADATA_FILE"
 
-    echo "[metadata] Recorded $assembly_name in $METADATA_FILE"
+    echo "[metadata] Recorded $refgenie_alias in $METADATA_FILE"
 }
 
 #########################
@@ -171,12 +171,10 @@ if [[ ! -s "$TSV_FILE" ]]; then
     exit 1
 fi
 
-# Normalize line endings (\r\n or \r-only -> \n)
-tr '\r' '\n' < "$TSV_FILE" | tr -s '\n' > "${TSV_FILE}.tmp" && mv "${TSV_FILE}.tmp" "$TSV_FILE"
-
-# Copy to local /tmp to avoid NFS stale-file-handle errors on shared clusters
+# Normalize line endings and copy to local /tmp in one step — avoids writing
+# back to NFS (which causes race conditions when many jobs share the same TSV).
 LOCAL_TSV=$(mktemp /tmp/toga2_tsv.XXXXXX)
-cp "$TSV_FILE" "$LOCAL_TSV"
+tr '\r' '\n' < "$TSV_FILE" | tr -s '\n' > "$LOCAL_TSV"
 trap 'rm -f "$LOCAL_TSV"' EXIT
 
 #########################
@@ -292,25 +290,35 @@ while IFS=$'\t' read -r dir_name species common_name _rest; do
     fi
 
     #########################
-    # 4. Add GTF as custom toga_gtf asset
+    # 4. Add GTF as custom toga2_gtf asset
     #########################
     if [[ -f "$GTF_FILE" ]]; then
-        if refgenie list -g "$refgenie_name" 2>/dev/null | grep -q "toga_gtf"; then
-            echo "[refgenie] toga_gtf already exists for $refgenie_name — skipping."
+        if refgenie list -g "$refgenie_name" 2>/dev/null | grep -q "toga2_gtf"; then
+            echo "[refgenie] toga2_gtf already exists for $refgenie_name — skipping."
         else
-            echo "[refgenie] Adding toga_gtf asset for $refgenie_name ..."
-            refgenie add "${refgenie_name}/toga_gtf" --path "$GTF_FILE" -R
-            echo "[refgenie] toga_gtf asset added."
+            echo "[refgenie] Adding toga2_gtf asset for $refgenie_name ..."
+            FASTA_PATH=$(refgenie seek "${refgenie_name}/fasta" 2>/dev/null || true)
+            if [[ -n "$FASTA_PATH" ]]; then
+                GENOME_DATA_DIR=$(dirname "$(dirname "$(dirname "$FASTA_PATH")")")
+                GTF_ASSET_DIR="$GENOME_DATA_DIR/toga2_gtf/default"
+                mkdir -p "$GTF_ASSET_DIR"
+                cp "$GTF_FILE" "$GTF_ASSET_DIR/${refgenie_name}.gtf"
+                refgenie add "${refgenie_name}/toga2_gtf" --path "$GTF_ASSET_DIR" -R
+            else
+                echo "[refgenie] WARNING: cannot seek fasta for $refgenie_name — adding with external path."
+                refgenie add "${refgenie_name}/toga2_gtf" --path "$GTF_FILE" -R
+            fi
+            echo "[refgenie] toga2_gtf asset added."
         fi
     else
-        echo "[refgenie] No GTF file available for $assembly_name — skipping toga_gtf."
+        echo "[refgenie] No GTF file available for $assembly_name — skipping toga2_gtf."
     fi
 
     #########################
     # 5. Record metadata
     #########################
     record_metadata \
-        "$assembly_name" "$species" "$common_name" "$accession" \
+        "$refgenie_name" "$assembly_name" "$species" "$common_name" "$accession" \
         "" "" \
         "TOGA2 (2bit: ${GENOME_BASE_URL}/${dir_name}/)" \
         "TOGA2 (${GTF_BASE_URL}/${dir_name}/query_annotation.gtf.gz)" \
