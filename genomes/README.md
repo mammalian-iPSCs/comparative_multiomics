@@ -10,23 +10,51 @@ Provenance for all genomes is tracked in [`genome_metadata.tsv`](genome_metadata
 
 TOGA1 and TOGA2 annotations are served from the Senckenberg server (`genome.senckenberg.de`). Each script downloads the genome fasta and GTF annotation, registers both as refgenie assets (`fasta` and `toga_gtf`), and appends a row to `genome_metadata.tsv`.
 
+### Unified script (use this)
+
+`scripts/Download_toga.sh` (single job) and `scripts/Download_toga_batch.sh` (one SLURM job per assembly) replace the separate TOGA1 / TOGA2 / TOGA2-integrated scripts below. You choose the TOGA version and which assets to add:
+
+```bash
+# new TOGA2 genomes: fasta + integrated annotation
+scripts/Download_toga_batch.sh -a HLaciJub2,HLailMel2 -s fasta,integrated
+
+# integrated annotation only, genome already in refgenie
+scripts/Download_toga_batch.sh -a HLpanTro7 -s integrated
+
+# TOGA1 genome with fasta + annotation
+scripts/Download_toga_batch.sh -v 1 -a HLgorGor7 -s fasta,gtf
+```
+
+| Option | Meaning |
+|--------|---------|
+| `-a` / `-A` | assemblies (comma list) / all assemblies (explicit) |
+| `-v 1\|2` | TOGA version (default 2) |
+| `-s` | assets: `fasta`, `gtf` (`toga_gtf` for v1, `toga2_gtf` for v2), `integrated` (`toga2_integrated_gtf`, v2 only). Default `fasta,gtf` |
+| `-k` | keep downloaded GTFs in `<outdir>/annotations` (by default they are deleted once the copy in refgenie is verified; fasta is always removed after registration) |
+
+Run `scripts/Download_toga.sh -h` for all options. Jobs up to 12 h use the `research` partition; the `-A` single job uses `research_long`.
+
+### Legacy scripts
+
+The scripts below were moved to `scripts/legacy/` and are kept only as a fallback. The batch wrappers there still write to `genomes/toga*_downloads` and `genomes/genome_metadata.tsv`.
+
 ### TOGA2 (preferred for species available in both)
 
 Genomes are distributed as `.2bit` files (requires `twoBitToFa` from UCSC kent tools).
 
 **Single assembly:**
 ```bash
-sbatch scripts/Download_toga2_and_add_to_refgenie.sh -a HLaciJub2
+sbatch scripts/legacy/Download_toga2_and_add_to_refgenie.sh -a HLaciJub2
 ```
 
 **Multiple assemblies in parallel:**
 ```bash
-scripts/Download_toga2_batch.sh HLaciJub2,HLailMel2,HLaddNas1
+scripts/legacy/Download_toga2_batch.sh HLaciJub2,HLailMel2,HLaddNas1
 ```
 
 **All assemblies (~700+ species, careful):**
 ```bash
-scripts/Download_toga2_batch.sh
+scripts/legacy/Download_toga2_batch.sh
 ```
 
 Key options for `Download_toga2_and_add_to_refgenie.sh`:
@@ -40,29 +68,56 @@ Key options for `Download_toga2_and_add_to_refgenie.sh`:
 | `-o` | `./toga2_downloads` | Output directory |
 | `-m` | `./genome_metadata.tsv` | Metadata file |
 
+### TOGA2 integrated (multi-reference, preferred where available)
+
+The integrated annotation combines predictions from multiple TOGA2 reference species into a single GTF, which typically improves gene completeness. It is added as a separate `toga2_integrated_gtf` asset alongside the existing `toga2_gtf`, so both can be compared directly.
+
+**Requires the genome fasta to already be registered in refgenie** (i.e. `Download_toga2_and_add_to_refgenie.sh` must have run for the assembly first).
+
+**Single assembly:**
+```bash
+sbatch scripts/legacy/Download_toga2_integrated_and_add_to_refgenie.sh -a HLaciJub2
+```
+
+**Multiple assemblies in parallel:**
+```bash
+scripts/legacy/Download_toga2_integrated_batch.sh HLaciJub2,HLailMel2,HLaddNas1
+```
+
+Key options for `Download_toga2_integrated_and_add_to_refgenie.sh`:
+
+| Flag | Default | Description |
+|---|---|---|
+| `-a` | all | Comma-separated assembly names to process |
+| `-t` | downloaded | Path to `assemblies_and_species.tsv` |
+| `-c` | `Mammalia` | Taxonomic class (`Mammalia`, `Aves`, `CEC`) |
+| `-v` | `v1` | Integration version |
+| `-o` | `./toga2_integrated_downloads` | Output directory |
+| `-m` | `./genome_metadata.tsv` | Metadata file |
+
 ### TOGA1 (for species not in TOGA2)
 
 Genomes are downloaded from NCBI (via `datasets` CLI) for GCA/GCF accessions, or via `wget` for HTTP/FTP URLs. Sources like "DNA Zoo Consortium" cannot be automated and require manual download.
 
 **Single assembly:**
 ```bash
-sbatch scripts/Download_toga1_and_add_to_refgenie.sh -a HLgorGor7
+sbatch scripts/legacy/Download_toga1_and_add_to_refgenie.sh -a HLgorGor7
 ```
 
 **Multiple assemblies in parallel:**
 ```bash
-scripts/Download_toga1_batch.sh HLgorGor7,HLhipAmp3
+scripts/legacy/Download_toga1_batch.sh HLgorGor7,HLhipAmp3
 ```
 
 To skip assemblies already covered by TOGA2, pass the `assemblies_and_species.tsv` via `-2` or the `TOGA2_TSV` env var:
 ```bash
 TOGA2_TSV=/path/to/assemblies_and_species.tsv \
-scripts/Download_toga1_batch.sh HLgorGor7,HLhipAmp3
+scripts/legacy/Download_toga1_batch.sh HLgorGor7,HLhipAmp3
 ```
 
 If TOGA annotations have already been downloaded locally (e.g. from a bulk transfer), use `-l` to point to the local directory instead of downloading from the server:
 ```bash
-sbatch scripts/Download_toga1_and_add_to_refgenie.sh \
+sbatch scripts/legacy/Download_toga1_and_add_to_refgenie.sh \
     -a HLgorGor7 \
     -l /path/to/TOGA_annotations/download/TOGA
 ```

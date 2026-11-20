@@ -424,7 +424,7 @@ while IFS=$'\t' read -r species common_name taxonomy_id lineage assembly_name ac
     dir_name=$(build_dir_name "$species" "$common_name" "$assembly_name")
 
     # Human-readable refgenie genome name (e.g. Panthera_tigris_TOGA)
-    refgenie_name=$(echo "$species" | tr ' ' '_')_TOGA
+    refgenie_name=$(echo "$species" | tr ' ' '_')_TOGA_$assembly_name
 
     echo ""
     echo "========================================"

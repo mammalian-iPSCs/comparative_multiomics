@@ -32,7 +32,13 @@ genomes/TOGA_primates/_Homo_sapiens/
 genomes/chains/
 **/work/
 **/results/
-**/map2*/
+# map2* run folders: ignore outputs, keep launcher scripts, sample lists and READMEs
+**/map2*/*
+!**/map2*/*.sh
+!**/map2*/README.md
+!**/map2*/sample_lists/
+**/map2*/*_chroms*.txt
+genomes_py/
 **/ATAC_test/
 data_transfer/
 RNA-seq/Batch1_HQ_Genomes/
@@ -41,3 +47,4 @@ genomes/chains/
 .nextflow.log*
 *.rds
 .DS_Store
+**/map2*/._*

@@ -12,8 +12,8 @@ set -euo pipefail
 
 ASSEMBLIES="${1:-}"
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-OUTDIR="$(dirname "$SCRIPT_DIR")/toga2_downloads"
-METADATA_FILE="$(dirname "$SCRIPT_DIR")/genome_metadata.tsv"
+OUTDIR="$(dirname "$(dirname "$SCRIPT_DIR")")/toga2_downloads"
+METADATA_FILE="$(dirname "$(dirname "$SCRIPT_DIR")")/genome_metadata.tsv"
 TSV_FILE="$OUTDIR/assemblies_and_species.tsv"
 
 mkdir -p "$OUTDIR" logs

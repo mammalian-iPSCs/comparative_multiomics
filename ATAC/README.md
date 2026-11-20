@@ -42,4 +42,18 @@ sbatch run_atac-seq_pipeline.v1.sh \
 |---|---|---|
 | `fasta` | yes | yes |
 | `gencode_gtf` | yes | — |
-| `toga_gtf` | — | yes |
+| `toga_gtf` | — | yes (TOGA1) |
+| `toga2_gtf` | — | yes (TOGA2) |
+| `toga2_integrated_gtf` | — | yes (TOGA2 integrated) |
+
+## TOGA2 / integrated annotations (`map2Toga2/`)
+
+`map2Toga2/run_atac-seq_pipeline.v1.TOGA2.sh` takes an extra GTF argument (`toga2_gtf` or `toga2_integrated_gtf`) and calls
+`scripts/generate_nf_core_params_toga2.sh`, which seeks the GTF from the refgenie asset directory, checks that fasta and GTF
+contigs match, and detects the mitochondrial contig from COX1/CYTB.
+
+- `map2Toga2/run_Pan_troglodytes_TOGA2_integrated.sh` — chimp (BB1593, BB1600), with `skip_plot_fingerprint`, `skip_plot_profile`, `keep_mito`.
+- The integrated chimp GTF has no chrM, so `mito_name` stays empty and no mitochondrial fraction is reported.
+
+**Environment:** the launcher pins `NXF_VER=24.10.5` (Nextflow 26.x rejects the pipeline's `def check_max(...)` config)
+and loads `Java/21.0.8` *after* `module load R`, which otherwise swaps Java back to 25 ("Unsupported class file major version 69").

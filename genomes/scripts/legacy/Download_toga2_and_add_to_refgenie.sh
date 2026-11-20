@@ -190,6 +190,7 @@ fi
 PROCESSED=0
 SKIPPED=0
 FAILED=0
+MATCHED_ASSEMBLIES=""
 
 # TOGA2 TSV: tab-separated, \r-only line endings (normalized above).
 # dir_name format: Species__common_name__HLassembly__accession
@@ -206,6 +207,7 @@ while IFS=$'\t' read -r dir_name species common_name _rest; do
         if ! echo ",$SELECT_ASSEMBLIES," | grep -qF ",$assembly_name,"; then
             continue
         fi
+        MATCHED_ASSEMBLIES="${MATCHED_ASSEMBLIES},${assembly_name}"
     fi
 
     # Human-readable refgenie genome name (e.g. Panthera_tigris_TOGA)
@@ -328,6 +330,16 @@ while IFS=$'\t' read -r dir_name species common_name _rest; do
     echo "[done] $assembly_name complete."
 
 done < "$LOCAL_TSV"
+
+# Warn about any requested assemblies not found in the TSV
+if [[ -n "$SELECT_ASSEMBLIES" ]]; then
+    IFS=',' read -ra REQUESTED <<< "$SELECT_ASSEMBLIES"
+    for asm in "${REQUESTED[@]}"; do
+        if ! echo ",$MATCHED_ASSEMBLIES," | grep -qF ",$asm,"; then
+            echo "WARNING: Assembly '$asm' was not found in the TSV — check the assembly name."
+        fi
+    done
+fi
 
 echo ""
 echo "========================================"

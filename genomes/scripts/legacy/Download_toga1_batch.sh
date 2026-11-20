@@ -14,8 +14,8 @@ set -euo pipefail
 
 ASSEMBLIES="${1:-}"
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-OUTDIR="$(dirname "$SCRIPT_DIR")/toga1_downloads"
-METADATA_FILE="$(dirname "$SCRIPT_DIR")/genome_metadata.tsv"
+OUTDIR="$(dirname "$(dirname "$SCRIPT_DIR")")/toga1_downloads"
+METADATA_FILE="$(dirname "$(dirname "$SCRIPT_DIR")")/genome_metadata.tsv"
 TSV_FILE="$OUTDIR/overview.table.tsv"
 REFERENCE="${REFERENCE:-human_hg38_reference}"
 
@@ -23,8 +23,8 @@ mkdir -p "$OUTDIR" logs
 
 if [[ -z "$ASSEMBLIES" ]]; then
     echo "WARNING: No assemblies specified — this will process ALL assemblies in the TSV!"
-    echo "Press Ctrl+C within 5s to cancel..."
-    sleep 5
+    echo "Press Ctrl+C within 10s to cancel..."
+    sleep 10
 fi
 
 # Download TSV once, then pass to each job via -t.

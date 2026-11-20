@@ -3,7 +3,7 @@
 ###########
 #get fasta
 ###########
-wget -P toga2_downloads/genomes https://github.com/hillerlab/TOGA2/tree/main/test_input/hg38/hg28.2bit
+wget -P toga2_downloads/genomes/ https://hgdownload.cse.ucsc.edu/goldenpath/hg38/bigZips/hg38.2bit
 TWOBIT_FILE=/scratch_isilon/groups/compgen/data/Illumina_CryoZoo/genomes/toga2_downloads/genomes/hg38.2bit
 FASTA_GZ=/scratch_isilon/groups/compgen/data/Illumina_CryoZoo/genomes/toga2_downloads/genomes/hg38.fa.gz
 
@@ -12,7 +12,7 @@ twoBitToFa "$TWOBIT_FILE" /dev/stdout | gzip -c > "$FASTA_GZ"
 
 #add to refgenie
 refgenie build "Homo_sapiens_TOGA/fasta" --files fasta="$FASTA_GZ" \
-                    --genome-description "Homo_sapiens_TOGA (human), hg38" -R
+--genome-description "Homo sapiens (human), hg38 UCSC" -R
 
 
 ###########
