@@ -55,6 +55,7 @@ cat <<EOF > "$JOB_SCRIPT"
 # Description: This script runs the nf-core RNA-seq pipeline for a selected set of samples.
 # Read the first command line argument into a variable named resume
 resume=\$1
+echo "Node: \$(hostname)"
 
 # Check if resume is empty
 if [ -z "\$resume" ]; then
@@ -81,22 +82,30 @@ if [ -z "\$resume" ]; then
     NF_OPTIONS_PARSED=\$(echo "\$NF_OPTIONS_PARSED" | sed 's/,$//')
     echo \$NF_OPTIONS_PARSED
 
+    # remove files from earlier attempts so a failed step cannot go unnoticed
+    rm -f $OUTPUT_DIRECTORY/pipeline_info.csv $OUTPUT_DIRECTORY/nf_core_params.json
+
     # Step 1: Generate the nf-core sample info
     module load R
     echo "Generating nf-core sample info..."
-    Rscript /home/groups/compgen/lwange/isilon/data/Illumina_CryoZoo/RNA-seq/scripts/generate_sample_info.R $SELECTED_SAMPLES_FILE $FULL_INFO_RDS_FILE $OUTPUT_DIRECTORY
+    Rscript /scratch_isilon/groups/compgen/data/Illumina_CryoZoo/RNA-seq/scripts/generate_sample_info.R $SELECTED_SAMPLES_FILE $FULL_INFO_RDS_FILE $OUTPUT_DIRECTORY
 
     # Step 2: Generate the nf-core params file
     echo "Generating nf-core params file..."
-    bash /home/groups/compgen/lwange/isilon/data/Illumina_CryoZoo/RNA-seq/scripts/generate_nf_core_params_toga.sh $OUTPUT_DIRECTORY $alias:$tag $GTF \$NF_OPTIONS_PARSED
+    bash /scratch_isilon/groups/compgen/data/Illumina_CryoZoo/RNA-seq/scripts/generate_nf_core_params_toga.sh $OUTPUT_DIRECTORY $alias:$tag $GTF \$NF_OPTIONS_PARSED
+
+    for f in $OUTPUT_DIRECTORY/pipeline_info.csv $OUTPUT_DIRECTORY/nf_core_params.json; do
+        [ -s "\$f" ] || { echo "ERROR: \$f was not created, stopping" >&2; exit 1; }
+    done
 else
     echo "Resume argument is not empty. Resuming nf-core RNA-seq pipeline..."
 fi
 # Step 3: Run the nf-core RNA-seq pipeline
 echo "Running nf-core RNA-seq pipeline..."
 module load Java
+command -v nextflow >/dev/null 2>&1 || { echo "ERROR: nextflow not found on \$(hostname)" >&2; exit 1; }
 cd $OUTPUT_DIRECTORY
-nextflow run nf-core/rnaseq -profile singularity -params-file $OUTPUT_DIRECTORY/nf_core_params.json -c /scratch_isilon/groups/compgen/lwange/singularity/rna_seq/cnag_rna-seq.config -resume --outdir $OUTPUT_DIRECTORY/map_2_${alias} -name "${alias,,}_rna_$(date +%Y%m%d_%H%M%S)"
+nextflow run nf-core/rnaseq -profile singularity -params-file $OUTPUT_DIRECTORY/nf_core_params.json -c /scratch_isilon/groups/compgen/lwange/singularity/rna_seq/cnag_rna-seq.config -resume --outdir $OUTPUT_DIRECTORY/map_2_${alias} -name "${alias,,}_rna_\$(date +%Y%m%d_%H%M%S)"
 EOF
 
 # Submit the job

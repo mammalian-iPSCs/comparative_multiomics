@@ -8,6 +8,10 @@
 source ~/.bashrc
 conda activate basicQC
 unset PYTHONPATH
+if ! command -v refgenie >/dev/null 2>&1; then
+    echo "ERROR: refgenie not found on $(hostname) (conda env basicQC not activated)" >&2
+    exit 1
+fi
 if [ "$#" -lt 3 ]; then
     echo "Usage: $0 <OUTPUT_DIRECTORY> <REFGENIE_ALIAS> <GTF_NAME> [NF_OPTIONS_PARSED]"
     exit 1
@@ -29,7 +33,8 @@ GENOME_GTF=$(echo "$(refgenie seek "$alias/$GTF_NAME")"/*.gtf*)
 echo "$GENOME_GTF"
 
 echo "Checking if the gtf and fasta match"
-gtf_choice=$(bash /home/groups/compgen/lwange/Cryozoo_data/RNA-seq/scripts/check_fasta_gtf_match.sh $GENOME_FASTA $GENOME_GTF)
+# run inside the output folder: the check writes <genome>.*_chroms*.txt into the working directory
+gtf_choice=$(cd "$OUTPUT_DIRECTORY" && bash /scratch_isilon/groups/compgen/data/Illumina_CryoZoo/RNA-seq/scripts/check_fasta_gtf_match.sh "$GENOME_FASTA" "$GENOME_GTF")
 
 if [ "$gtf_choice" == "gtf1" ]; then
   echo "Proceeding with $GENOME_GTF"

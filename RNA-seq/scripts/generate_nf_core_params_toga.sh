@@ -7,6 +7,10 @@
 source ~/.bashrc
 conda activate basicQC
 unset PYTHONPATH
+if ! command -v refgenie >/dev/null 2>&1; then
+    echo "ERROR: refgenie not found on $(hostname) (conda env basicQC not activated)" >&2
+    exit 1
+fi
 if [ "$#" -lt 3 ]; then
     echo "Usage: $0 <OUTPUT_DIRECTORY> <REFGENIE_ALIAS> <GTF_NAME> [NF_OPTIONS_PARSED]"
     exit 1
@@ -32,14 +36,15 @@ GENOME_GTF=$(echo "$(refgenie seek "$alias/$GTF_NAME")"/*.gtf*)
 echo "$GENOME_GTF"
 
 echo "checking if the gtf and fasta match"
-gtf_choice=$(bash /home/groups/compgen/lwange/Cryozoo_data/RNA-seq/scripts/check_fasta_gtf_match.sh $GENOME_FASTA $GENOME_GTF)
+# run inside the output folder: the check writes <genome>.*_chroms*.txt into the working directory
+gtf_choice=$(cd "$OUTPUT_DIRECTORY" && bash /scratch_isilon/groups/compgen/data/Illumina_CryoZoo/RNA-seq/scripts/check_fasta_gtf_match.sh "$GENOME_FASTA" "$GENOME_GTF")
 
 if [ "$gtf_choice" == "gtf1" ]; then
   echo "Proceeding with $GENOME_GTF"
 elif [ "$gtf_choice" == "gtf2" ]; then
   echo "Proceeding with modified GTF"
   MODIFIED_GTF="$OUTPUT_DIRECTORY/${alias}_modified.gtf.gz"
-  zcat "$GENOME_GTF" | sed -E 's/^(\S+)/\1.1/' | gzip > "$MODIFIED_GTF"
+  zcat -f "$GENOME_GTF" | sed -E 's/^(\S+)/\1.1/' | gzip > "$MODIFIED_GTF"
   GENOME_GTF="$MODIFIED_GTF"
 else
   echo "Error: No match between fasta and gtf file found!"
@@ -48,13 +53,24 @@ fi
 
 ADDITIONAL_FASTA=$(refgenie seek ercc/fasta) # hardcoded for now, if other sequences need to be added in the future adapt this
 
+# Genomes with very many scaffolds need too much memory to build the STAR index: drop short
+# contigs without annotation (only above MAX_CONTIGS contigs, see filter_small_contigs.sh).
+# A filtered FASTA does not match the refgenie star_index asset, so that is not used then.
+FASTA_FILTERED=0
+FILTERED_FASTA=$(bash "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/filter_small_contigs.sh" "$GENOME_FASTA" "$GENOME_GTF" "$OUTPUT_DIRECTORY" "$alias") || { echo "Error: contig filtering failed"; exit 1; }
+if [ "$FILTERED_FASTA" != "$GENOME_FASTA" ]; then
+    echo "Using filtered FASTA $FILTERED_FASTA"
+    GENOME_FASTA="$FILTERED_FASTA"
+    FASTA_FILTERED=1
+fi
+
 
 # Check if NF_OPTIONS_PARSED is not empty and set the options accordingly
 if [ -n "$NF_OPTIONS_PARSED" ]; then
     NF_OPTIONS_PARSED=",$NF_OPTIONS_PARSED"
 fi
 
-if refgenie seek $alias/star_index:$tag; then
+if [ "$FASTA_FILTERED" -eq 0 ] && refgenie seek $alias/star_index:$tag; then
     # If the gencode_gtf asset exists, use it
     STAR_INDEX="$(refgenie seek $alias/star_index:$tag)"
     params=$(cat <<EOF

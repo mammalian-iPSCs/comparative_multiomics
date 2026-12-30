@@ -57,3 +57,16 @@ contigs match, and detects the mitochondrial contig from COX1/CYTB.
 
 **Environment:** the launcher pins `NXF_VER=24.10.5` (Nextflow 26.x rejects the pipeline's `def check_max(...)` config)
 and loads `Java/21.0.8` *after* `module load R`, which otherwise swaps Java back to 25 ("Unsupported class file major version 69").
+
+### Submitting runs
+
+Use the shared submitter in the repository root instead of writing one wrapper per species:
+
+```bash
+bash submit_map2toga.sh -n                      # list what is ready
+bash submit_map2toga.sh -a atac                  # submit all ready atac runs
+bash submit_map2toga.sh -a atac -g Oryx_dammah   # a single genome
+```
+
+It picks up `map2Toga2/sample_lists/<Genome>_TOGA_Samples.txt`, skips genomes without `toga2_integrated_gtf` or with an existing
+output folder (`-f` overrides), and holds the per-assay nf-core options. The older per-species wrappers are no longer needed for new runs.

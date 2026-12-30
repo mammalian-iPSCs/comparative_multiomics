@@ -32,4 +32,5 @@ pipeline_info <- readRDS(full_info) %>%
     mutate(fastq_2 = paste0(fastq_1, "_2.fastq.gz"),
             fastq_1 = paste0(fastq_1, "_1.fastq.gz"))%>%
     rename(sample=cnag_id)%>%
+    distinct() %>% # the rds can list the same FASTQ pair more than once
     write_csv(paste0(output_directory,"/pipeline_info.csv"))

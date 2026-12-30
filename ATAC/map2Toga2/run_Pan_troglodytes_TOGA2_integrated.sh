@@ -7,7 +7,7 @@ BASE=/scratch_isilon/groups/compgen/data/Illumina_CryoZoo/ATAC/map2Toga2
 
 bash $BASE/run_atac-seq_pipeline.v1.TOGA2.sh \
  $BASE/sample_lists/Pan_troglodytes_TOGA_integrated_Samples.txt \
- /home/groups/compgen/lwange/Cryozoo_data/sample_info/CGLZOO_ATAC.rds \
+ /scratch_isilon/groups/compgen/data/Illumina_CryoZoo/CGLZOO_ATAC.rds \
  $BASE/Pan_troglodytes_TOGA_integrated \
  Pan_troglodytes_TOGA \
  toga2_integrated_gtf \

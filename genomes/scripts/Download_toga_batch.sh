@@ -13,6 +13,9 @@
 #   # TOGA1 genomes, fasta + annotation
 #   ./Download_toga_batch.sh -v 1 -a HLaddNas1 -s fasta,gtf
 #
+# Jobs that only add annotations (-s without fasta) go to partitions all,research
+# with a 1 h limit; jobs that include the fasta use the settings in Download_toga.sh.
+#
 # Run  ./Download_toga.sh -h  for the full option list.
 
 set -euo pipefail
@@ -22,13 +25,14 @@ MAIN="$SCRIPT_DIR/Download_toga.sh"
 GENOMES_DIR="$(dirname "$SCRIPT_DIR")"
 
 if [[ $# -eq 0 || "$1" == "-h" ]]; then
-    sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//'
     exit 0
 fi
 
 # Pull out -a and the options we set ourselves; everything else is passed through.
 ASSEMBLIES=""; ALL=false; VERSION=2; OUTDIR=""; METADATA="$GENOMES_DIR/genome_metadata.tsv"
 PASS=()
+ASSETS="fasta,gtf"   # same default as Download_toga.sh
 while [[ $# -gt 0 ]]; do
     case "$1" in
         -a) ASSEMBLIES="$2"; shift 2 ;;
@@ -36,6 +40,7 @@ while [[ $# -gt 0 ]]; do
         -v) VERSION="$2"; PASS+=("-v" "$2"); shift 2 ;;
         -o) OUTDIR="$2"; shift 2 ;;
         -m) METADATA="$2"; shift 2 ;;
+        -s) ASSETS="$2"; PASS+=("-s" "$2"); shift 2 ;;
         *)  # keep option and its argument together (all remaining options except the flags -T and -k take one)
             if [[ "$1" == "-T" || "$1" == "-k" ]]; then PASS+=("$1"); shift; else PASS+=("$1" "$2"); shift 2; fi ;;
     esac
@@ -57,9 +62,16 @@ if [[ "$ALL" == true ]]; then
            "$MAIN" -A "${COMMON_ARGS[@]}"
     echo "Submitted single job for all TOGA v$VERSION assemblies"
 else
+    # annotation-only jobs are short: let them start on whichever of all/research is free first.
+    # These override the #SBATCH lines in Download_toga.sh.
+    SBATCH_OPTS=()
+    if [[ ",${ASSETS// /}," != *",fasta,"* ]]; then
+        SBATCH_OPTS=(--partition=all,research --time=1:00:00)
+        echo "Annotation only (-s $ASSETS): using partitions all,research with a 1 h limit"
+    fi
     IFS=',' read -ra ASMS <<< "$ASSEMBLIES"
     for asm in "${ASMS[@]}"; do
-        sbatch --job-name="toga${VERSION}_${asm}" \
+        sbatch ${SBATCH_OPTS[@]+"${SBATCH_OPTS[@]}"} --job-name="toga${VERSION}_${asm}" \
                --output="logs/toga${VERSION}_${asm}_%j.out" --error="logs/toga${VERSION}_${asm}_%j.err" \
                "$MAIN" -a "$asm" "${COMMON_ARGS[@]}"
         echo "Submitted job for $asm"

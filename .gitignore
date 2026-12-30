@@ -29,7 +29,17 @@ genomes/TOGA_annotations/
 genomes/TOGA_genomes/
 genomes/TOGA_test/
 genomes/TOGA_primates/_Homo_sapiens/
-genomes/chains/
+# chains and run outputs stay out; only the nf-LO wrapper scripts, scoring matrix and README are tracked
+!genomes/chains/
+genomes/chains/*
+!genomes/chains/nf_LO/
+genomes/chains/nf_LO/*
+!genomes/chains/nf_LO/README.md
+!genomes/chains/nf_LO/run_LO_pipeline.sh
+!genomes/chains/nf_LO/run_gorilla_*.sh
+!genomes/chains/nf_LO/scripts/
+!genomes/chains/nf_LO/assets/
+genomes/chains/nf_LO/assets/._*
 **/work/
 **/results/
 # map2* run folders: ignore outputs, keep launcher scripts, sample lists and READMEs
@@ -42,9 +52,11 @@ genomes_py/
 **/ATAC_test/
 data_transfer/
 RNA-seq/Batch1_HQ_Genomes/
-genomes/chains/
 **/.nextflow/
 .nextflow.log*
 *.rds
 .DS_Store
 **/map2*/._*
+
+# local to-do list
+mapping_todo.md
